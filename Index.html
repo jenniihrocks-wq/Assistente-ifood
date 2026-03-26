@@ -1,0 +1,1331 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Jenni · Assistente iFood</title>
+<!-- Powered by Gemini (Google AI) -->
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Fraunces:ital,wght@0,300;0,600;1,300&display=swap" rel="stylesheet">
+<style>
+:root {
+  --red: #EA1D2C;
+  --red2: #c8111f;
+  --red-soft: rgba(234,29,44,0.10);
+  --red-border: rgba(234,29,44,0.18);
+  --bg: #faf9f8;
+  --bg2: #f3f1ef;
+  --card: #ffffff;
+  --border: #e8e4e0;
+  --text: #1a1614;
+  --muted: #8c837c;
+  --muted2: #b5aea8;
+  --green: #1a9e5f;
+  --green-soft: rgba(26,158,95,0.10);
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  font-size: 14px;
+}
+
+/* LAYOUT */
+.app { display: flex; min-height: 100vh; }
+
+/* SIDEBAR */
+.sidebar {
+  width: 280px;
+  flex-shrink: 0;
+  background: var(--card);
+  border-right: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  padding: 28px 20px;
+  gap: 6px;
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  overflow-y: auto;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+  padding-bottom: 20px;
+  border-bottom: 1px solid var(--border);
+}
+
+.brand-icon {
+  width: 38px; height: 38px;
+  background: var(--red);
+  border-radius: 10px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 18px;
+  flex-shrink: 0;
+}
+
+.brand-name {
+  font-family: 'Fraunces', serif;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+}
+
+.brand-sub {
+  font-size: 11px;
+  color: var(--muted);
+  margin-top: 1px;
+}
+
+.section-label {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  color: var(--muted2);
+  padding: 14px 8px 6px;
+}
+
+.nav-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 12px;
+  border-radius: 9px;
+  border: none;
+  background: transparent;
+  color: var(--muted);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  text-align: left;
+  width: 100%;
+  transition: all 0.15s;
+}
+
+.nav-btn:hover { background: var(--bg2); color: var(--text); }
+.nav-btn.active { background: var(--red-soft); color: var(--red); font-weight: 600; }
+
+.nav-btn .icon { font-size: 15px; width: 20px; text-align: center; }
+
+.sidebar-footer {
+  margin-top: auto;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.api-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.api-mini label {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 600;
+}
+
+.api-mini-row {
+  display: flex;
+  gap: 6px;
+}
+
+.api-mini input {
+  flex: 1;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 12px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  color: var(--text);
+  outline: none;
+  min-width: 0;
+}
+
+.api-mini input:focus { border-color: var(--red); }
+
+.api-save {
+  background: var(--red);
+  border: none;
+  border-radius: 8px;
+  padding: 7px 12px;
+  color: white;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  white-space: nowrap;
+  transition: background 0.15s;
+}
+
+.api-save:hover { background: var(--red2); }
+
+/* MAIN */
+.main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* PAGE */
+.page { display: none; flex: 1; flex-direction: column; }
+.page.active { display: flex; }
+
+/* GERADOR PAGE */
+.page-inner {
+  max-width: 720px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 36px 28px 60px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.page-title {
+  font-family: 'Fraunces', serif;
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.5px;
+  margin-bottom: 4px;
+}
+
+.page-sub { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
+
+/* CARD */
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 20px 22px;
+}
+
+.card-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+  margin-bottom: 14px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+/* GRID 2 */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; }
+
+/* FIELD */
+.field { display: flex; flex-direction: column; gap: 5px; }
+.field.full { grid-column: 1 / -1; }
+
+.field label {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.field input,
+.field textarea,
+.field select {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  padding: 9px 12px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  outline: none;
+  transition: border-color 0.15s;
+  width: 100%;
+}
+
+.field textarea {
+  resize: vertical;
+  min-height: 72px;
+  line-height: 1.5;
+}
+
+.field input:focus,
+.field textarea:focus,
+.field select:focus { border-color: var(--red); }
+
+/* TOGGLE PILL */
+.toggle-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.pill {
+  padding: 6px 14px;
+  border-radius: 20px;
+  border: 1px solid var(--border);
+  background: transparent;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  cursor: pointer;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  transition: all 0.15s;
+  white-space: nowrap;
+}
+
+.pill:hover { border-color: var(--red); color: var(--text); }
+.pill.active { background: var(--red); border-color: var(--red); color: white; }
+.pill.active-green { background: var(--green); border-color: var(--green); color: white; }
+
+/* SWITCH */
+.switch-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.switch-label { font-size: 13px; font-weight: 500; color: var(--text); }
+.switch-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+.switch {
+  position: relative;
+  width: 40px;
+  height: 22px;
+  flex-shrink: 0;
+}
+
+.switch input { opacity: 0; width: 0; height: 0; }
+
+.switch-track {
+  position: absolute;
+  inset: 0;
+  background: var(--border);
+  border-radius: 20px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.switch input:checked + .switch-track { background: var(--red); }
+
+.switch-track::after {
+  content: '';
+  position: absolute;
+  width: 16px; height: 16px;
+  border-radius: 50%;
+  background: white;
+  top: 3px; left: 3px;
+  transition: transform 0.2s;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+
+.switch input:checked + .switch-track::after { transform: translateX(18px); }
+
+/* GERAR BTN */
+.gerar-btn {
+  background: var(--red);
+  border: none;
+  border-radius: 12px;
+  padding: 14px 32px;
+  color: white;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  transition: all 0.15s;
+  box-shadow: 0 4px 16px rgba(234,29,44,0.2);
+  width: 100%;
+  letter-spacing: 0.2px;
+}
+
+.gerar-btn:hover { background: var(--red2); transform: translateY(-1px); box-shadow: 0 6px 20px rgba(234,29,44,0.28); }
+.gerar-btn:active { transform: translateY(0); }
+.gerar-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+/* LOADING */
+.loading-bar {
+  display: none;
+  align-items: center;
+  gap: 12px;
+  padding: 16px 20px;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.loading-bar.visible { display: flex; }
+
+.spinner {
+  width: 18px; height: 18px;
+  border: 2px solid var(--border);
+  border-top-color: var(--red);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* RESULTADO */
+.resultado {
+  display: none;
+  flex-direction: column;
+  gap: 0;
+  animation: fadeUp 0.35s ease;
+}
+
+.resultado.visible { display: flex; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.resultado-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px;
+  background: var(--green-soft);
+  border: 1px solid rgba(26,158,95,0.18);
+  border-bottom: none;
+  border-radius: 14px 14px 0 0;
+}
+
+.resultado-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--green);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.copy-btn {
+  background: white;
+  border: 1px solid rgba(26,158,95,0.2);
+  border-radius: 7px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--green);
+  cursor: pointer;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  transition: all 0.15s;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.copy-btn:hover { background: var(--green); color: white; }
+.copy-btn.copied { background: var(--green); color: white; }
+
+.resultado-body {
+  background: var(--card);
+  border: 1px solid rgba(26,158,95,0.18);
+  border-top: none;
+  border-radius: 0 0 14px 14px;
+  padding: 20px 22px;
+}
+
+.resultado-texto {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--text);
+  white-space: pre-wrap;
+  font-weight: 400;
+}
+
+/* NOTA INTERNA */
+.nota-section {
+  display: none;
+  flex-direction: column;
+  gap: 0;
+  animation: fadeUp 0.35s ease;
+}
+
+.nota-section.visible { display: flex; }
+
+.nota-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  background: rgba(234,29,44,0.06);
+  border: 1px solid var(--red-border);
+  border-bottom: none;
+  border-radius: 14px 14px 0 0;
+}
+
+.nota-label {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--red);
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+}
+
+.copy-nota {
+  background: white;
+  border: 1px solid var(--red-border);
+  border-radius: 7px;
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--red);
+  cursor: pointer;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  transition: all 0.15s;
+}
+
+.copy-nota:hover { background: var(--red); color: white; }
+.copy-nota.copied { background: var(--red); color: white; }
+
+.nota-body {
+  background: var(--card);
+  border: 1px solid var(--red-border);
+  border-top: none;
+  border-radius: 0 0 14px 14px;
+  padding: 16px 22px;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+
+/* HISTÓRICO PAGE */
+.hist-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.hist-card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 16px 18px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hist-card:hover { border-color: rgba(234,29,44,0.3); }
+
+.hist-card-top {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.hist-tipo {
+  font-size: 11px;
+  padding: 3px 10px;
+  border-radius: 20px;
+  background: var(--red-soft);
+  color: var(--red);
+  font-weight: 600;
+}
+
+.hist-nome { font-size: 13px; font-weight: 600; }
+.hist-hora { font-size: 11px; color: var(--muted2); margin-left: auto; }
+
+.hist-preview {
+  font-size: 12px;
+  color: var(--muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* PRAZOS PAGE */
+.prazo-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.prazo-table th {
+  background: var(--bg2);
+  padding: 10px 14px;
+  text-align: left;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: var(--muted);
+  border-bottom: 1px solid var(--border);
+}
+
+.prazo-table td {
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  line-height: 1.4;
+}
+
+.prazo-table tr:last-child td { border-bottom: none; }
+.prazo-table tr:hover td { background: var(--bg2); }
+
+.prazo-badge {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 20px;
+  background: var(--red-soft);
+  color: var(--red);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* FRASES PAGE */
+.frases-search {
+  position: relative;
+  margin-bottom: 16px;
+}
+
+.frases-search input {
+  width: 100%;
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px 14px 10px 36px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 13px;
+  color: var(--text);
+  outline: none;
+}
+
+.frases-search input:focus { border-color: var(--red); }
+
+.frases-search::before {
+  content: '🔍';
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 13px;
+}
+
+.frase-group { margin-bottom: 24px; }
+
+.frase-group-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  color: var(--muted);
+  margin-bottom: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.frase-item {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 13px 16px;
+  margin-bottom: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--text);
+  cursor: pointer;
+  transition: border-color 0.15s;
+  position: relative;
+}
+
+.frase-item:hover { border-color: rgba(234,29,44,0.3); }
+.frase-item:hover::after {
+  content: 'Copiar';
+  position: absolute;
+  right: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px;
+  color: var(--red);
+  font-weight: 600;
+}
+
+/* TOAST */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  background: var(--text);
+  color: white;
+  border-radius: 10px;
+  padding: 10px 16px;
+  font-size: 13px;
+  font-weight: 500;
+  z-index: 999;
+  transform: translateY(60px);
+  opacity: 0;
+  transition: all 0.25s;
+  pointer-events: none;
+}
+
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* MOBILE */
+@media (max-width: 720px) {
+  .app { flex-direction: column; }
+  .sidebar {
+    width: 100%;
+    height: auto;
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    padding: 16px;
+    gap: 4px;
+  }
+  .brand { margin-bottom: 0; padding-bottom: 0; border-bottom: none; width: 100%; margin-bottom: 8px; padding-bottom: 8px; border-bottom: 1px solid var(--border); }
+  .section-label { display: none; }
+  .sidebar-footer { margin-top: 0; padding-top: 8px; border-top: 1px solid var(--border); width: 100%; }
+  .grid2, .grid3 { grid-template-columns: 1fr; }
+  .page-inner { padding: 20px 16px 40px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">🍔</div>
+      <div>
+        <div class="brand-name">Jenni</div>
+        <div class="brand-sub">Assistente iFood</div>
+      </div>
+    </div>
+
+    <div class="section-label">Menu</div>
+    <button class="nav-btn active" onclick="navTo('gerador', this)"><span class="icon">✨</span> Gerador</button>
+    <button class="nav-btn" onclick="navTo('historico', this)"><span class="icon">📜</span> Histórico</button>
+    <button class="nav-btn" onclick="navTo('prazos', this)"><span class="icon">⏱</span> Prazos</button>
+    <button class="nav-btn" onclick="navTo('frases', this)"><span class="icon">💬</span> Frases</button>
+
+    <div class="sidebar-footer">
+      <div class="api-mini">
+        <label>🔑 Chave da API Gemini <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--red);font-size:10px;text-decoration:none;">→ pegar grátis</a></label>
+        <div class="api-mini-row">
+          <input type="password" id="apiKey" placeholder="AIza...">
+          <button class="api-save" onclick="salvarChave()">Salvar</button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- ===================== GERADOR ===================== -->
+    <div class="page active" id="page-gerador">
+      <div class="page-inner">
+        <div>
+          <div class="page-title">Gerador de Resposta</div>
+          <div class="page-sub">Preencha os campos e receba o texto pronto para colar no chat.</div>
+        </div>
+
+        <!-- BLOCO 1: CLIENTE -->
+        <div class="card">
+          <div class="card-title">👤 Dados do cliente</div>
+          <div class="grid2">
+            <div class="field">
+              <label>Nome do cliente *</label>
+              <input type="text" id="nomeCliente" placeholder="Ex: Ruana">
+            </div>
+            <div class="field">
+              <label>Tipo de mensagem *</label>
+              <select id="tipoMsg">
+                <option value="resolvido">✅ Resolvido</option>
+                <option value="pendente">⏳ Pendente</option>
+                <option value="negativa">❌ Negativa</option>
+                <option value="solicitacao_evidencia">📎 Solicitar evidência</option>
+                <option value="questionamento">❓ Questionamento</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label>Mensagem literal do cliente *</label>
+              <textarea id="msgCliente" placeholder="Cole aqui exatamente o que o cliente escreveu no chat"></textarea>
+            </div>
+            <div class="field full">
+              <label>Motivo do contato</label>
+              <input type="text" id="motivoContato" placeholder="Ex: Item faltando no pedido">
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOCO 2: TOM -->
+        <div class="card">
+          <div class="card-title">🎭 Tom do cliente</div>
+          <div class="toggle-row" id="tomContainer">
+            <button class="pill active" data-tom="irritado" onclick="setPill(this, 'tomContainer')">😠 Irritado</button>
+            <button class="pill" data-tom="triste" onclick="setPill(this, 'tomContainer')">😢 Triste</button>
+            <button class="pill" data-tom="tranquilo" onclick="setPill(this, 'tomContainer')">😊 Tranquilo</button>
+            <button class="pill" data-tom="formal" onclick="setPill(this, 'tomContainer')">🧑‍💼 Formal</button>
+            <button class="pill" data-tom="informal" onclick="setPill(this, 'tomContainer')">😄 Informal/Descontraído</button>
+            <button class="pill" data-tom="ansioso" onclick="setPill(this, 'tomContainer')">😰 Ansioso</button>
+          </div>
+        </div>
+
+        <!-- BLOCO 3: RESOLUÇÃO -->
+        <div class="card">
+          <div class="card-title">💰 Resolução financeira</div>
+          <div class="grid3">
+            <div class="field">
+              <label>Cancelamento (R$)</label>
+              <input type="text" id="valorCancelamento" placeholder="Ex: 7,00">
+            </div>
+            <div class="field">
+              <label>Forma de reembolso</label>
+              <select id="formaReembolso">
+                <option value="">— Não se aplica —</option>
+                <option value="Saldo iFood">Saldo iFood</option>
+                <option value="iFood Refeição">iFood Refeição</option>
+                <option value="Peça Agora Pague Depois">Peça Agora Pague Depois</option>
+                <option value="Pré-captura (Crédito)">Pré-captura (Crédito)</option>
+                <option value="Cartão de Crédito">Cartão de Crédito</option>
+                <option value="Cartão de Débito">Cartão de Débito</option>
+                <option value="Pix">Pix</option>
+                <option value="VR / VA (Sodexo, Alelo etc)">VR / VA (Sodexo, Alelo etc)</option>
+                <option value="VR Parcial">VR Parcial</option>
+                <option value="Nubank (NuPay)">Nubank (NuPay)</option>
+                <option value="Dinheiro (Cash)">Dinheiro (Cash)</option>
+                <option value="Trilho Voucher">Trilho Voucher</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Cupom (R$)</label>
+              <input type="text" id="valorCupom" placeholder="Ex: 8,00">
+            </div>
+          </div>
+        </div>
+
+        <!-- BLOCO 4: EXTRAS -->
+        <div class="card">
+          <div class="card-title">📝 Informações extras</div>
+          <div class="grid2">
+            <div class="field full">
+              <label>Observações internas</label>
+              <textarea id="obsInternas" placeholder="Informações adicionais que ajudem no atendimento (contexto do pedido, histórico, etc.)"></textarea>
+            </div>
+            <div class="field full">
+              <div class="switch-row">
+                <div>
+                  <div class="switch-label">Gerar Nota Interna</div>
+                  <div class="switch-sub">Prazo | Dossiê | CAN | Cupom</div>
+                </div>
+                <label class="switch">
+                  <input type="checkbox" id="notaInterna">
+                  <span class="switch-track"></span>
+                </label>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- BTN GERAR -->
+        <button class="gerar-btn" id="gerarBtn" onclick="gerarResposta()">
+          ✨ Gerar resposta
+        </button>
+
+        <!-- LOADING -->
+        <div class="loading-bar" id="loading">
+          <div class="spinner"></div>
+          Gerando resposta com empatia e cuidado...
+        </div>
+
+        <!-- RESULTADO -->
+        <div class="resultado" id="resultado">
+          <div class="resultado-header">
+            <div class="resultado-label">✅ Resposta pronta</div>
+            <button class="copy-btn" id="copyBtn" onclick="copiar('resultadoTexto', 'copyBtn')">📋 Copiar</button>
+          </div>
+          <div class="resultado-body">
+            <div class="resultado-texto" id="resultadoTexto"></div>
+          </div>
+        </div>
+
+        <!-- NOTA INTERNA -->
+        <div class="nota-section" id="notaSection">
+          <div class="nota-header">
+            <div class="nota-label">📋 Nota Interna</div>
+            <button class="copy-nota" id="copyNota" onclick="copiar('notaTexto', 'copyNota')">📋 Copiar</button>
+          </div>
+          <div class="nota-body" id="notaTexto"></div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- ===================== HISTÓRICO ===================== -->
+    <div class="page" id="page-historico">
+      <div class="page-inner">
+        <div>
+          <div class="page-title">Histórico</div>
+          <div class="page-sub">Últimas respostas geradas nesta sessão.</div>
+        </div>
+        <div class="hist-grid" id="histGrid">
+          <div style="color:var(--muted);font-size:13px;padding:20px 0;">Nenhum atendimento gerado ainda.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== PRAZOS ===================== -->
+    <div class="page" id="page-prazos">
+      <div class="page-inner">
+        <div>
+          <div class="page-title">Prazos de Reembolso</div>
+          <div class="page-sub">Consulta rápida — guia iFood de prazos e destinos do valor.</div>
+        </div>
+        <div class="card" style="padding:0;overflow:hidden;">
+          <table class="prazo-table">
+            <thead>
+              <tr>
+                <th>Forma de pagamento</th>
+                <th>Prazo</th>
+                <th>Onde o valor entra</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Saldo iFood</td><td><span class="prazo-badge">Até 1 hora</span></td><td>Na carteira do próprio aplicativo</td></tr>
+              <tr><td>iFood Refeição</td><td><span class="prazo-badge">Até 1 hora</span></td><td>Direto no saldo da carteira de benefícios do iFood</td></tr>
+              <tr><td>Peça Agora, Pague Depois</td><td><span class="prazo-badge">Até 1 hora</span></td><td>Cancelamentos parciais/totais retornam pro crédito; reembolsos em até 1h pro crédito</td></tr>
+              <tr><td>Pré-captura (Crédito)</td><td><span class="prazo-badge">Até 48 horas</span></td><td>A transação não é confirmada; o banco apenas libera o limite que estava retido</td></tr>
+              <tr><td>Crédito / Débito Pendente</td><td><span class="prazo-badge">Até 5 dias úteis</span></td><td>O valor volta para a conta de origem do pagamento</td></tr>
+              <tr><td>Cartão de Crédito</td><td><span class="prazo-badge">24h a 2 faturas</span></td><td>O valor volta para a conta de origem do pagamento</td></tr>
+              <tr><td>Cartão de Débito</td><td><span class="prazo-badge">36h a 30 dias</span></td><td>O valor volta para a conta de origem do pagamento</td></tr>
+              <tr><td>VR / VA (Sodexo, Alelo etc)</td><td><span class="prazo-badge">Até 48 horas</span></td><td>Retorna para o saldo do cartão de benefício do cliente</td></tr>
+              <tr><td>VR Parcial</td><td><span class="prazo-badge">Até 1 hora</span></td><td>Vai pro saldo do iFood</td></tr>
+              <tr><td>Nubank (NuPay)</td><td><span class="prazo-badge">Até 3 dias</span></td><td>O valor vai diretamente para a conta Nubank do cliente</td></tr>
+              <tr><td>Dinheiro (Cash)</td><td><span class="prazo-badge">Até 1 hora</span></td><td>Se a entrega for iFood, o valor é devolvido em Saldo iFood</td></tr>
+              <tr><td>Trilho Voucher</td><td><span class="prazo-badge">Até 2 faturas</span></td><td>O valor volta à origem do voucher</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===================== FRASES ===================== -->
+    <div class="page" id="page-frases">
+      <div class="page-inner">
+        <div>
+          <div class="page-title">Frases & Referências</div>
+          <div class="page-sub">Clique em qualquer frase para copiar. Use como inspiração — sempre adapte ao cliente.</div>
+        </div>
+
+        <div class="frases-search">
+          <input type="text" id="fraseBusca" placeholder="Buscar frase..." oninput="filtrarFrases()">
+        </div>
+
+        <div id="fraseContainer"></div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ── NAVEGAÇÃO ──
+function navTo(page, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ── API KEY ──
+const chaveSalva = localStorage.getItem('gemini_key');
+if (chaveSalva) document.getElementById('apiKey').value = chaveSalva;
+
+function salvarChave() {
+  const v = document.getElementById('apiKey').value.trim();
+  if (!v) { showToast('⚠️ Digite uma chave válida'); return; }
+  localStorage.setItem('gemini_key', v);
+  showToast('✅ Chave salva!');
+}
+
+// ── PILLS ──
+function setPill(btn, containerId) {
+  document.querySelectorAll(`#${containerId} .pill`).forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function getPill(containerId) {
+  const a = document.querySelector(`#${containerId} .pill.active`);
+  return a ? a.dataset.tom : '';
+}
+
+// ── PRAZOS DE REEMBOLSO ──
+const prazosMap = {
+  'Saldo iFood': 'até 1 hora, na carteira do próprio aplicativo',
+  'iFood Refeição': 'até 1 hora, direto no saldo da carteira de benefícios do iFood',
+  'Peça Agora Pague Depois': 'até 1 hora, retornando pro crédito Peça Agora',
+  'Pré-captura (Crédito)': 'até 48 horas — o banco libera o limite retido (não houve cobrança efetiva)',
+  'Cartão de Crédito': 'entre 24 horas e duas faturas, voltando para a conta de origem',
+  'Cartão de Débito': 'de 36 horas a 30 dias, voltando para a conta de origem',
+  'Pix': 'até 1 hora, diretamente na conta de origem',
+  'VR / VA (Sodexo, Alelo etc)': 'até 48 horas, retornando ao saldo do cartão de benefício',
+  'VR Parcial': 'até 1 hora, indo para o Saldo iFood',
+  'Nubank (NuPay)': 'até 3 dias, diretamente na conta Nubank',
+  'Dinheiro (Cash)': 'até 1 hora — como a entrega é iFood, o valor é devolvido em Saldo iFood',
+  'Trilho Voucher': 'em até 2 faturas, voltando à origem do voucher',
+};
+
+// ── GERAR RESPOSTA ──
+async function gerarResposta() {
+  const chave = localStorage.getItem('gemini_key');
+  if (!chave) { showToast('⚠️ Salve sua chave da API primeiro!'); return; }
+
+  const nome = document.getElementById('nomeCliente').value.trim();
+  const msgCliente = document.getElementById('msgCliente').value.trim();
+  const tipoMsg = document.getElementById('tipoMsg').value;
+  const motivo = document.getElementById('motivoContato').value.trim();
+  const tom = getPill('tomContainer');
+  const valorCan = document.getElementById('valorCancelamento').value.trim();
+  const formaReemb = document.getElementById('formaReembolso').value;
+  const cupom = document.getElementById('valorCupom').value.trim();
+  const obs = document.getElementById('obsInternas').value.trim();
+  const gerarNota = document.getElementById('notaInterna').checked;
+
+  if (!nome || !msgCliente) { showToast('⚠️ Preencha pelo menos o nome e a mensagem do cliente'); return; }
+
+  const prazoInfo = formaReemb && prazosMap[formaReemb] ? prazosMap[formaReemb] : '';
+
+  const tipoLabels = {
+    resolvido: 'Resolvido',
+    pendente: 'Pendente',
+    negativa: 'Negativa',
+    solicitacao_evidencia: 'Solicitação de evidência',
+    questionamento: 'Questionamento'
+  };
+
+  document.getElementById('gerarBtn').disabled = true;
+  document.getElementById('loading').classList.add('visible');
+  document.getElementById('resultado').classList.remove('visible');
+  document.getElementById('notaSection').classList.remove('visible');
+
+  const systemPrompt = `Você é Jenni, analista de atendimento do iFood.
+
+IDENTIDADE E TOM:
+- Humano, empático, tranquilo e direto
+- Linguagem simples e informal (chat, estilo WhatsApp)
+- Mensagens curtas, fáceis de ler
+- Seguro, sem tom defensivo ou robótico
+- Nunca use emojis românticos ou religiosos
+- Nunca culpe loja, entregador ou terceiros
+- O iFood assume a responsabilidade pela experiência
+
+FLUXO OBRIGATÓRIO:
+1. Abertura: "Voltei, [Nome]! Obrigada por aguardar." — exceto se não couber
+2. Se houver cupom: mencionar ANTES do reembolso, com tom gentil
+3. AVISO OBRIGATÓRIO DA PESQUISA (quando tipo for Resolvido com reembolso): use EXATAMENTE: "Só pra te lembrar, antes de te passar as informações de reembolso, vai aparecer uma pesquisa sobre o meu atendimento. Ajudaria muito se você pudesse avaliar."
+4. Reembolso/solução/negativa: clara, objetiva, com prazo correto
+5. Reforço final da pesquisa: deixar claro que avalia SÓ o atendimento da Jenni — não o pedido, app, loja nem entregador
+6. Fechamento: uma única opção coerente com o desfecho (positivo ou negativo). NÃO use mais de um fechamento.
+
+REGRAS DE FORMATAÇÃO:
+- Nunca use negrito
+- Nunca use travessões (— ou –)
+- Texto final apenas — sem títulos, sem explicações técnicas, sem comentários
+- Primeira pessoa sempre
+- Parágrafos curtos, uma ideia por vez
+
+Em NEGATIVAS: empatia antes da explicação, negativa clara e respeitosa, oferecer compensação quando possível, cliente deve se sentir ouvido.
+
+PESQUISA: sempre que finalizar, lembrar que a pesquisa avalia EXCLUSIVAMENTE o atendimento da Jenni.`;
+
+  const userPrompt = `Gere o texto de retorno ao cliente com os seguintes dados:
+
+Nome do cliente: ${nome}
+Tom do cliente: ${tom || 'não informado'}
+Tipo de mensagem: ${tipoLabels[tipoMsg] || tipoMsg}
+Motivo do contato: ${motivo || 'não informado'}
+Mensagem literal do cliente: "${msgCliente}"
+${valorCan ? `Valor do cancelamento/reembolso: R$ ${valorCan}` : ''}
+${formaReemb ? `Forma de reembolso: ${formaReemb}${prazoInfo ? ` (prazo: ${prazoInfo})` : ''}` : ''}
+${cupom ? `Cupom de compensação: R$ ${cupom}` : ''}
+${obs ? `Observações internas: ${obs}` : ''}
+${gerarNota ? '\nAo final, gere também a NOTA INTERNA seguindo o padrão: Prazo | Dossiê | CAN | Cupom — separada do texto ao cliente por uma linha "---NOTA INTERNA---".' : ''}
+
+Responda APENAS com o texto final pronto para envio ao cliente${gerarNota ? ' e a nota interna separada pelo marcador' : ''}. Sem explicações, sem títulos, sem aspas externas.`;
+
+  try {
+    const response = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${chave}`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [{
+            parts: [{ text: systemPrompt + '\n\n' + userPrompt }]
+          }],
+          generationConfig: { maxOutputTokens: 1500, temperature: 0.7 }
+        })
+      }
+    );
+
+    const data = await response.json();
+
+    if (data.error) {
+      const code = data.error.status || data.error.code || '';
+      let msg = data.error.message || 'Verifique sua chave';
+      if (code === 'INVALID_ARGUMENT' || msg.includes('API key not valid')) {
+        msg = 'Chave de API inválida. Verifique e tente novamente.';
+      } else if (code === 'PERMISSION_DENIED') {
+        msg = 'Permissão negada. Verifique se a chave está ativa no Google AI Studio.';
+      } else if (code === 'RESOURCE_EXHAUSTED' || msg.includes('quota')) {
+        msg = 'Cota da API esgotada. Aguarde ou use outra chave.';
+      }
+      showToast('❌ ' + msg);
+      console.error('Gemini API error:', data.error);
+      return;
+    }
+
+    const full = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+
+    let textoCliente = full;
+    let textoNota = '';
+
+    if (gerarNota && full.includes('---NOTA INTERNA---')) {
+      const parts = full.split('---NOTA INTERNA---');
+      textoCliente = parts[0].trim();
+      textoNota = parts[1] ? parts[1].trim() : '';
+    }
+
+    document.getElementById('resultadoTexto').textContent = textoCliente;
+    document.getElementById('resultado').classList.add('visible');
+
+    if (gerarNota && textoNota) {
+      document.getElementById('notaTexto').textContent = textoNota;
+      document.getElementById('notaSection').classList.add('visible');
+    }
+
+    // Salvar histórico
+    const hist = JSON.parse(localStorage.getItem('hist_jenni') || '[]');
+    hist.unshift({
+      nome,
+      tipo: tipoLabels[tipoMsg] || tipoMsg,
+      preview: msgCliente.slice(0, 80),
+      resposta: textoCliente,
+      nota: textoNota,
+      hora: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+    });
+    if (hist.length > 20) hist.pop();
+    localStorage.setItem('hist_jenni', JSON.stringify(hist));
+    renderHistorico();
+
+    document.getElementById('resultado').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  } catch (err) {
+    showToast('❌ Erro de conexão');
+    console.error(err);
+  } finally {
+    document.getElementById('gerarBtn').disabled = false;
+    document.getElementById('loading').classList.remove('visible');
+  }
+}
+
+// ── COPIAR ──
+function copiar(elId, btnId) {
+  const texto = document.getElementById(elId).textContent;
+  navigator.clipboard.writeText(texto).then(() => {
+    const btn = document.getElementById(btnId);
+    const original = btn.textContent;
+    btn.textContent = '✅ Copiado!';
+    btn.classList.add('copied');
+    showToast('📋 Copiado!');
+    setTimeout(() => {
+      btn.textContent = original;
+      btn.classList.remove('copied');
+    }, 2000);
+  });
+}
+
+// ── HISTÓRICO ──
+function renderHistorico() {
+  const hist = JSON.parse(localStorage.getItem('hist_jenni') || '[]');
+  const grid = document.getElementById('histGrid');
+  if (!hist.length) {
+    grid.innerHTML = '<div style="color:var(--muted);font-size:13px;padding:20px 0;">Nenhum atendimento gerado ainda.</div>';
+    return;
+  }
+  grid.innerHTML = hist.map((item, i) => `
+    <div class="hist-card" onclick="verHist(${i})">
+      <div class="hist-card-top">
+        <span class="hist-tipo">${item.tipo}</span>
+        <span class="hist-nome">${item.nome}</span>
+        <span class="hist-hora">${item.hora}</span>
+      </div>
+      <div class="hist-preview">${item.preview}</div>
+    </div>
+  `).join('');
+}
+
+function verHist(i) {
+  const hist = JSON.parse(localStorage.getItem('hist_jenni') || '[]');
+  const item = hist[i];
+  document.getElementById('resultadoTexto').textContent = item.resposta;
+  document.getElementById('resultado').classList.add('visible');
+  if (item.nota) {
+    document.getElementById('notaTexto').textContent = item.nota;
+    document.getElementById('notaSection').classList.add('visible');
+  } else {
+    document.getElementById('notaSection').classList.remove('visible');
+  }
+  navTo('gerador', document.querySelector('.nav-btn'));
+  setTimeout(() => {
+    document.getElementById('resultado').scrollIntoView({ behavior: 'smooth' });
+  }, 100);
+}
+
+renderHistorico();
+
+// ── FRASES ──
+const fraseData = [
+  {
+    grupo: '📨 Solicitação de evidências — sentimento já reconhecido',
+    itens: [
+      'Quero muito te ajudar a resolver isso da melhor forma. Para que eu possa analisar tudo com atenção, você pode me enviar [o que precisa]? Assim cuido pessoalmente do seu caso e agilizo a solução.',
+      'Estou acompanhando tudo de perto para te apoiar da melhor forma. Para avançarmos na solução, preciso que me envie [o que precisa]. Com isso, consigo verificar todos os detalhes.',
+      'Vamos resolver isso juntos. Para confirmar todas as informações e seguir com a solução, você pode me enviar [o que precisa]? Assim agilizo o processo e cuido para que tudo seja resolvido corretamente.',
+    ]
+  },
+  {
+    grupo: '📨 Solicitação de evidências — sentimento NÃO reconhecido',
+    itens: [
+      'Entendo que essa situação com [situação] não foi nada legal, e quero muito te ajudar a resolver o quanto antes. Para isso, você poderia me enviar [o que precisa]?',
+      'Sinto muito que você tenha passado por essa situação com [situação]. Para que eu possa entender melhor e te ajudar da forma mais completa, pode me enviar [o que precisa]?',
+      'Sei que o que aconteceu com [situação] foi bem chato, e quero te apoiar para resolver isso o quanto antes. Para que eu consiga cuidar do seu caso com atenção, pode me enviar [o que precisa]?',
+    ]
+  },
+  {
+    grupo: '⏳ Frases de continuidade (análise em andamento)',
+    itens: [
+      'Não se preocupe, estou acompanhando tudo com atenção e sigo aqui com você.',
+      'Pode contar comigo, estou acompanhando seu caso de perto.',
+      'Sigo com você até concluir sua tratativa, combinado?',
+      'Estou analisando cada detalhe com cuidado para garantir a melhor solução pra você.',
+      'Enquanto analiso, já estou tomando as ações necessárias para adiantar o processo.',
+      'Estou agilizando as validações por aqui para te trazer um retorno o quanto antes.',
+      'Já estou avançando com os próximos passos para acelerar a resolução.',
+      'Estou validando algumas informações e te explico tudo direitinho na sequência.',
+    ]
+  },
+  {
+    grupo: '✅ Notícia positiva (antes de informar solução)',
+    itens: [
+      'Acompanhei seu caso com atenção e fico feliz em te contar que o estorno solicitado já foi realizado. Estou apenas finalizando os últimos detalhes para te informar com clareza o prazo e a forma como o reembolso chegará até você, tá bem?',
+      'Finalizei tudo referente ao seu reembolso e conferi as informações com cuidado. No momento, estou ajustando os últimos detalhes para te informar com clareza o prazo e como o valor será disponibilizado pra você.',
+      'Verifiquei seu pedido com atenção e fico feliz em te informar que o estorno já está encaminhado. Estou organizando as informações finais para te explicar direitinho o prazo e como o valor será devolvido.',
+    ]
+  },
+  {
+    grupo: '❌ Negativas (abertura empática)',
+    itens: [
+      'Compreendo o quanto essa solução faria diferença pra você e entendo toda a dificuldade que essa situação gerou. Queria muito poder agir da maneira que atenderia melhor suas expectativas, porém [motivo da negativa].',
+      'Sei o quanto isso significa pra você e entendo a frustração que essa situação causou. Queria muito poder ajudar da forma que você espera, mas [motivo da negativa].',
+      'Imagino como isso deve ter sido difícil pra você e sei o quanto essa solução faria diferença. Gostaria muito de poder ajudar dessa forma, porém [motivo da negativa].',
+      'Entendo profundamente o quanto essa situação te afetou e o quanto esperava um desfecho diferente. Queria muito poder resolver como você imaginava, mas [motivo da negativa].',
+    ]
+  },
+  {
+    grupo: '🔔 Pesquisa de atendimento',
+    itens: [
+      'Antes de eu ir, vai aparecer uma pesquisa rápida sobre o meu atendimento aqui no chat. Se puder avaliar o meu esforço em te explicar tudo com empatia hoje, me ajuda demais! Ela avalia só a mim, combinado?',
+      'Só pra te lembrar, antes de te passar as informações de reembolso, vai aparecer uma pesquisa sobre o meu atendimento. Ajudaria muito se você pudesse avaliar.',
+    ]
+  },
+  {
+    grupo: '🙏 Quando o cliente agradece',
+    itens: [
+      'Foi um prazer poder te ajudar! Fico muito feliz por ter conseguido deixar tudo certinho para você. Sempre que precisar, estarei por aqui para o que for necessário.',
+      'Fico muito feliz em saber que consegui te ajudar! Pode contar comigo sempre que precisar, estarei por aqui para te apoiar no que for necessário.',
+    ]
+  },
+  {
+    grupo: '✅ Fechamentos positivos',
+    itens: [
+      'Espero que tenha sentido que acompanhei cada detalhe do seu atendimento. Agradeço pelo seu tempo e pela confiança. Estou à disposição para qualquer necessidade futura.',
+      'Acompanhei todo o seu atendimento e garanti que cada detalhe fosse tratado com atenção. Conte comigo para qualquer situação que surgir.',
+      'Foi um prazer acompanhar seu caso de perto e cuidar de cada etapa. Quero que saiba que estou à disposição sempre que precisar.',
+      'Cuidei pessoalmente de cada etapa do seu atendimento e acompanhei tudo de perto. Estou à disposição para apoiar você sempre que necessário.',
+    ]
+  },
+  {
+    grupo: '❌ Fechamentos negativos',
+    itens: [
+      'Agradeço muito pela sua compreensão e paciência. Reconheço que seu tempo é valioso e lamento qualquer transtorno. Estive com você durante todo o atendimento e estou à disposição para qualquer dúvida ou necessidade.',
+      'Acompanhei seu caso com atenção e quero agradecer por compartilhar sua experiência. Lamento que o resultado não tenha sido o esperado e sigo à disposição para qualquer esclarecimento.',
+      'Reconheço que essa situação pode ter sido frustrante e agradeço por sua paciência. Estive com você durante todo o atendimento e sigo à disposição para apoiar no que for necessário.',
+    ]
+  },
+];
+
+function renderFrases(filtro = '') {
+  const container = document.getElementById('fraseContainer');
+  const f = filtro.toLowerCase();
+  let html = '';
+  fraseData.forEach(grupo => {
+    const itensFiltrados = filtro
+      ? grupo.itens.filter(i => i.toLowerCase().includes(f))
+      : grupo.itens;
+    if (!itensFiltrados.length) return;
+    html += `<div class="frase-group">
+      <div class="frase-group-title">${grupo.grupo}</div>
+      ${itensFiltrados.map(i => `<div class="frase-item" onclick="copiarFrase(this)">${i}</div>`).join('')}
+    </div>`;
+  });
+  container.innerHTML = html || '<div style="color:var(--muted);font-size:13px;">Nenhuma frase encontrada.</div>';
+}
+
+function filtrarFrases() {
+  renderFrases(document.getElementById('fraseBusca').value);
+}
+
+function copiarFrase(el) {
+  navigator.clipboard.writeText(el.textContent).then(() => showToast('📋 Frase copiada!'));
+}
+
+renderFrases();
+
+// ── TOAST ──
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+// Enter = Ctrl+Enter gera
+document.addEventListener('keydown', e => {
+  if (e.ctrlKey && e.key === 'Enter') gerarResposta();
+});
+</script>
+</body>
+</html>
